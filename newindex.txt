@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VibeTutors — Online Tutoring Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent:#0d6efd;
+      --muted:#6c757d;
+      --card:#ffffff;
+      --bg:#f6f8fb;
+      --radius:12px;
+      --shadow: 0 6px 18px rgba(13, 110, 253, 0.06);
+    }
+
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background:var(--bg);
+      color:#222;
+    }
+
+    /* Navbar */
+    header{
+      background:var(--card);
+      position:sticky;
+      top:0;
+      z-index:50;
+      box-shadow:0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0.8rem 1.25rem; max-width:1200px; margin:0 auto;
+    }
+
+    .brand{display:flex; align-items:center; gap:.6rem; font-weight:700; font-size:1.2rem}
+    .brand .logo{
+      width:38px;height:38px;border-radius:8px;
+      background:var(--accent); color:#fff; display:grid;place-items:center;
+      font-weight:700;
+    }
+
+    nav ul{
+      list-style:none;display:flex;gap:1rem;margin:0;padding:0;
+    }
+    nav ul li a{
+      text-decoration:none;color:#333;font-weight:500;
+      transition:color .2s;
+    }
+    nav ul li a:hover{color:var(--accent);}
+
+    /* Teachers section */
+    .container-custom{max-width:1200px;margin:2rem auto;padding:0 1rem}
+    .teacher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
+    .teacher-card{
+      background:#fff;border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow);
+      transition:transform .15s, box-shadow .15s;
+      cursor:pointer;
+    }
+    .teacher-card:hover{transform:translateY(-6px); box-shadow:0 10px 24px rgba(13,110,253,0.08);}
+    .teacher-img{width:100%;height:180px;object-fit:cover;border-radius:var(--radius)}
+    .teacher-name{font-size:1.2rem;font-weight:600;margin-top:.5rem}
+    .muted{color:var(--muted);font-size:.9rem}
+    .stars{color:#ffc107}
+    .price-tier{background:#f4f7fe;border-radius:var(--radius);padding:.6rem;margin-top:.6rem}
+    .price-tier p{margin:0;font-size:.85rem}
+    .view-btn{margin-top:.6rem;width:100%;transition:all .2s;}
+    .view-btn:hover{transform:scale(1.03)}
+
+    /* Modal */
+    .modal-body ul{list-style:none;padding:0;margin:0;}
+    .modal-body ul li{margin-bottom:.3rem;color:#555}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin-top:1rem}
+    .calendar div{padding:.5rem;text-align:center;background:#f4f7fe;border-radius:6px;cursor:pointer}
+    .calendar div:hover{background:var(--accent);color:#fff}
+
+    footer{
+      text-align:center;padding:1.2rem;color:var(--muted);margin-top:2rem;
+      background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,0.03);
+    }
+
+    @media(max-width:768px){
+      nav ul{flex-wrap:wrap;justify-content:center;}
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">VT</div> VibeTutors
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#">Assignments</a></li>
+          <li><a href="#">Sessions</a></li>
+          <li><a href="#">Reviews</a></li>
+          <li><a href="#teacherSection">Teachers</a></li>
+          <li><a href="#">Profile</a></li>
+          <li><a href="#">Messages</a></li>
+          <li><a href="#">Login</a></li>
+          <li><a href="#">Register</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Welcome Section -->
+  <section class="text-center mt-4">
+    <h1>Welcome to VibeTutors</h1>
+    <p class="text-muted">Book certified Kenyan tutors, schedule sessions, and learn at your pace.</p>
+  </section>
+
+  <!-- Teacher Listings -->
+  <main class="container-custom" id="teacherSection">
+    <h2 class="mb-4 text-center">Available Teachers</h2>
+    <div class="teacher-grid" id="teacherGrid"></div>
+  </main>
+
+  <!-- Modal for teacher details -->
+  <div class="modal fade" id="teacherModal" tabindex="-1" aria-labelledby="teacherModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="teacherModalLabel">Teacher Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="teacherDetails"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    VibeTutors © 2025 • Built with ❤️ in Kenya
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const teachers = [
+      {
+        name: 'Grace Njeri',
+        image: 'https://randomuser.me/api/portraits/women/65.jpg',
+        category: 'TSC Certified Secondary Teacher',
+        subjects: ['Mathematics', 'Physics'],
+        rating: 4.8,
+        experience: '7 years (Alliance Girls High, Riara Schools)',
+        price: { '30min': 300, '1hr': 600, '2hr': 1000, '3hr': 1400, '1day': 2500, '1month': 12000 },
+        availability: ['Mon', 'Tue', 'Wed', 'Fri']
+      },
+      {
+        name: 'Dr. Samuel Otieno',
+        image: 'https://randomuser.me/api/portraits/men/45.jpg',
+        category: 'University Lecturer',
+        subjects: ['Computer Science', 'Data Structures'],
+        rating: 4.9,
+        experience: '12 years (UoN, JKUAT)',
+        price: { '30min': 500, '1hr': 900, '2hr': 1500, '3hr': 2000, '1day': 3500, '1month': 18000 },
+        availability: ['Mon', 'Thu', 'Sat']
+      },
+      {
+        name: 'Faith Mwende',
+        image: 'https://randomuser.me/api/portraits/women/43.jpg',
+        category: 'TSC Certified Primary Teacher',
+        subjects: ['English', 'Creative Writing'],
+        rating: 4.6,
+        experience: '5 years (Makini Schools, Hillcrest)',
+        price: { '30min': 200, '1hr': 400, '2hr': 700, '3hr': 1000, '1day': 2000, '1month': 8000 },
+        availability: ['Tue', 'Wed', 'Sun']
+      }
+    ];
+
+    const teacherGrid = document.getElementById('teacherGrid');
+    const teacherDetails = document.getElementById('teacherDetails');
+    const modal = new bootstrap.Modal(document.getElementById('teacherModal'));
+
+    // Render Teachers
+    function renderTeachers() {
+      teacherGrid.innerHTML = '';
+      teachers.forEach((t, i) => {
+        const card = document.createElement('div');
+        card.className = 'teacher-card';
+        card.innerHTML = `
+          <img src="${t.image}" alt="${t.name}" class="teacher-img">
+          <div class="teacher-name">${t.name}</div>
+          <div class="muted">${t.category}</div>
+          <div>${t.subjects.join(' • ')}</div>
+          <div class="stars">★ ${t.rating}</div>
+          <div class="muted">${t.experience}</div>
+          <button class="btn btn-primary view-btn mt-2" onclick="viewTeacher(${i})">View Details</button>
+        `;
+        teacherGrid.appendChild(card);
+      });
+    }
+
+    // Show teacher modal
+    function viewTeacher(index) {
+      const t = teachers[index];
+      teacherDetails.innerHTML = `
+        <div class="d-flex gap-3 align-items-center">
+          <img src="${t.image}" alt="${t.name}" class="rounded" width="100" height="100">
+          <div>
+            <h4>${t.name}</h4>
+            <p class="text-muted">${t.category}</p>
+            <p><strong>Subjects:</strong> ${t.subjects.join(', ')}</p>
+            <p><strong>Experience:</strong> ${t.experience}</p>
+            <p><strong>Rating:</strong> <span class="stars">★ ${t.rating}</span></p>
+          </div>
+        </div>
+        <hr>
+        <h6>Availability Calendar</h6>
+        <div class="calendar">
+          ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day=>`
+            <div style="background:${t.availability.includes(day)?'#0d6efd':'#f4f7fe'};
+            color:${t.availability.includes(day)?'#fff':'#333'};">${day}</div>`).join('')}
+        </div>
+        <hr>
+        <h6>Pricing Packages</h6>
+        <div class="price-tier">
+          ${Object.entries(t.price).map(([k,v])=>`<p><strong>${k}:</strong> KES ${v}</p>`).join('')}
+        </div>
+        <button class="btn btn-success mt-3 w-100">Book Session</button>
+      `;
+      modal.show();
+    }
+
+    renderTeachers();
+  </script>
+</body>
+</html>
